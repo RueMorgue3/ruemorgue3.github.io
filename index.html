@@ -3,7 +3,148 @@ layout: default
 title: Marcus Brand - HU Prüfer 
 ---
 
+<div id="closure-popup" class="closure-popup">
+  <div class="closure-popup__box">
+    <button
+      class="closure-popup__close"
+      type="button"
+      aria-label="Hinweis schließen"
+      onclick="closeClosurePopup()"
+    >
+      ×
+    </button>
 
+    <div class="closure-popup__icon">ℹ️</div>
+
+    <h2>Wichtiger Hinweis</h2>
+
+    <p>
+      Unsere Prüfstelle ist vom
+      <strong>31.08. bis einschließlich 12.09.2026 geschlossen.</strong>
+    </p>
+
+    <p>
+      Ab dem <strong>13.09.2026</strong> sind wir wieder für Sie da.
+    </p>
+
+    <button
+      class="closure-popup__button"
+      type="button"
+      onclick="closeClosurePopup()"
+    >
+      Verstanden
+    </button>
+  </div>
+</div>
+
+<style>
+.closure-popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.closure-popup__box {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 32px 28px 28px;
+  text-align: center;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.28);
+}
+
+.closure-popup__icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.closure-popup__box h2 {
+  margin: 0 0 16px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.closure-popup__box p {
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.closure-popup__close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: transparent;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closure-popup__button {
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #222;
+  color: white;
+}
+
+.closure-popup__button:hover {
+  opacity: 0.9;
+}
+
+@media (max-width: 600px) {
+  .closure-popup {
+    padding: 14px;
+  }
+
+  .closure-popup__box {
+    padding: 28px 20px 22px;
+    border-radius: 12px;
+  }
+
+  .closure-popup__box h2 {
+    font-size: 23px;
+  }
+
+  .closure-popup__box p {
+    font-size: 16px;
+  }
+
+  .closure-popup__button {
+    width: 100%;
+    padding: 13px;
+  }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const now = new Date();
+
+  const start = new Date(2026, 6, 30);
+  const end   = new Date(2026, 8, 13);
+
+  if (now >= start && now < end) {
+    document.getElementById("closure-popup").style.display = "flex";
+  }
+});
+
+function closeClosurePopup() {
+  document.getElementById("closure-popup").style.display = "none";
+}
+</script>
 
 {% include sections/about.html %}
 
