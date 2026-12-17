@@ -6,11 +6,183 @@
       <h2>{{ include.offer-text }}</h2>
     </div>
     <div class="col-md-3 col-md-push-0 col-sm-8 col-sm-push-2 col-xs-10 col-xs-push-1">
-
-
-      <img id="scheduling-1016815969417047" src="/images/Termin.PNG" onclick="openScheduling(1016824321454924)" style="cursor : pointer; border: 0"/> <script type="text/javascript">var scheduling = {server: 'app.agendize.com', button: '1016824321457347', lang: 'de'};</script> <script type="text/javascript" src="https://app.agendize.com/web/scheduling.js"></script>
-    
+      <button type="button" class="termin-btn js-termin-oeffnen">Termin vereinbaren</button>
     </div>
 
   </div>
 </section>
+
+<!-- Zeeg Popup (einmal pro Seite) -->
+<div class="zeeg-modal" id="zeeg-modal" aria-hidden="true">
+  <div class="zeeg-modal-inhalt" role="dialog" aria-modal="true" aria-label="Termin vereinbaren">
+    <div class="zeeg-modal-kopf">
+      <span class="zeeg-modal-titel">Termin vereinbaren</span>
+      <button type="button" class="zeeg-schliessen" id="termin-schliessen" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        </svg>
+      </button>
+    </div>
+    <div id="zeeg-container"></div>
+  </div>
+</div>
+
+<style>
+  /* ---------- Button "Termin vereinbaren" ---------- */
+  .termin-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 1.1em;
+    font-weight: bold;
+    background: #0057b8;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.15s ease;
+  }
+  .termin-btn:hover,
+  .termin-btn:focus { background: #00449a; color: #fff; }
+
+  /* ---------- Popup-Hintergrund ---------- */
+  .zeeg-modal {
+    display: none;
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .zeeg-modal.offen { display: flex; }
+
+  /* ---------- Popup-Fenster ---------- */
+  .zeeg-modal-inhalt {
+    position: relative;
+    background: #fff;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 1000px;
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ---------- Kopfzeile mit Titel und Schließen ---------- */
+  .zeeg-modal-kopf {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 8px 8px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .zeeg-modal-titel {
+    font-weight: bold;
+    font-size: 1.05em;
+    color: #333;
+  }
+
+  /* Schließen-Button: alle fremden Button-Styles zurücksetzen */
+  .zeeg-modal .zeeg-schliessen {
+    -webkit-appearance: none;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: #666;
+    cursor: pointer;
+    transform: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .zeeg-modal .zeeg-schliessen:hover {
+    color: #000;
+    background: #f2f2f2;
+  }
+  .zeeg-modal .zeeg-schliessen:focus-visible {
+    box-shadow: 0 0 0 2px #0057b8;
+  }
+  .zeeg-modal .zeeg-schliessen svg {
+    display: block;
+    pointer-events: none;
+  }
+
+  /* ---------- Handy: Vollbild ---------- */
+  @media (max-width: 600px) {
+    .zeeg-modal { padding: 0; }
+    .zeeg-modal-inhalt {
+      max-width: none;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+    }
+    .zeeg-modal .zeeg-schliessen {
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    if (window.zeegModalInit) return;   // nur einmal ausführen, falls das Include mehrfach vorkommt
+    window.zeegModalInit = true;
+
+    var modal = document.getElementById('zeeg-modal');
+    var geladen = false;
+
+    function oeffnen() {
+      modal.classList.add('offen');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      if (!geladen) {
+        var container = document.getElementById('zeeg-container');
+        container.innerHTML =
+          '<div class="zeeg-inline-widget" id="zeeg-embed-ingenieurbuero-brand-Hauptuntersuchung" ' +
+          'style="min-width: 320px; min-height: 780px"></div>';
+
+        var s = document.createElement('script');
+        s.src = 'https://assets.zeeg.me/embed.min.js';
+        s.async = true;
+        s.setAttribute('data-user', 'ingenieurbuero-brand');
+        s.setAttribute('data-event-type', 'Hauptuntersuchung');
+        s.setAttribute('data-redirect-parent', 'true');
+        container.appendChild(s);
+
+        geladen = true;
+      }
+    }
+
+    function schliessen() {
+      modal.classList.remove('offen');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.js-termin-oeffnen')) oeffnen();
+      if (e.target.closest('#termin-schliessen') || e.target === modal) schliessen();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('offen')) schliessen();
+    });
+  })();
+</script>
