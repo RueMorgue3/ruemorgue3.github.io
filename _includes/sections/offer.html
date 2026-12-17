@@ -52,7 +52,7 @@
     position: fixed;
     top: 0; right: 0; bottom: 0; left: 0;
     background: rgba(0, 0, 0, 0.6);
-    z-index: 9999;
+    z-index: 2147483000;   /* höher als jeder Seiten-Header */
     align-items: center;
     justify-content: center;
     padding: 16px;
@@ -148,7 +148,16 @@
     var modal = document.getElementById('zeeg-modal');
     var geladen = false;
 
+    // Popup direkt an <body> hängen, damit es nicht in einem Seiten-Container
+    // "gefangen" ist und vom fixierten Header überdeckt wird
+    function anBodyHaengen() {
+      if (modal.parentNode !== document.body) document.body.appendChild(modal);
+    }
+    if (document.body) anBodyHaengen();
+    else document.addEventListener('DOMContentLoaded', anBodyHaengen);
+
     function oeffnen() {
+      anBodyHaengen();
       modal.classList.add('offen');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
