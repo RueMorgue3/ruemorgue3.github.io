@@ -23,7 +23,8 @@
         </svg>
       </button>
     </div>
-    <div id="zeeg-container"></div>
+    <!-- Nur dieser Bereich scrollt -->
+    <div class="zeeg-scrollbereich" id="zeeg-container"></div>
   </div>
 </div>
 
@@ -56,26 +57,25 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
+    overscroll-behavior: contain;
   }
   .zeeg-modal.offen { display: flex; }
 
-  /* ---------- Popup-Fenster ---------- */
+  /* ---------- Popup-Fenster: Kopfzeile fest, darunter Scrollbereich ---------- */
   .zeeg-modal-inhalt {
-    position: relative;
+    display: flex;
+    flex-direction: column;
     background: #fff;
     border-radius: 8px;
     width: 100%;
     max-width: 1000px;
+    height: 90vh;
     max-height: 90vh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;      /* gescrollt wird nur im Scrollbereich */
   }
 
-  /* ---------- Kopfzeile mit Titel und Schließen ---------- */
   .zeeg-modal-kopf {
-    position: sticky;
-    top: 0;
-    z-index: 2;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -87,6 +87,20 @@
     font-weight: bold;
     font-size: 1.05em;
     color: #333;
+  }
+
+  .zeeg-scrollbereich {
+    flex: 1 1 auto;
+    min-height: 0;                       /* wichtig, damit Flex-Scrollen funktioniert */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;   /* flüssiges Wischen auf älteren iPhones */
+    overscroll-behavior: contain;        /* Wischen "rutscht" nicht auf die Seite dahinter durch */
+    touch-action: pan-y;
+  }
+  .zeeg-scrollbereich iframe {
+    display: block;
+    width: 100% !important;
+    border: 0;
   }
 
   /* Schließen-Button: alle fremden Button-Styles zurücksetzen */
@@ -138,6 +152,15 @@
       height: 44px;
     }
   }
+
+  /* Seite dahinter wird eingefroren, solange das Popup offen ist */
+  body.zeeg-gesperrt {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    overflow: hidden;
+  }
 </style>
 
 <script>
@@ -147,20 +170,33 @@
 
     var modal = document.getElementById('zeeg-modal');
     var geladen = false;
+    var scrollPos = 0;
 
-    // Popup direkt an <body> hängen, damit es nicht in einem Seiten-Container
-    // "gefangen" ist und vom fixierten Header überdeckt wird
+    // Popup direkt an <body> hängen, damit es nicht vom fixierten Header überdeckt wird
     function anBodyHaengen() {
       if (modal.parentNode !== document.body) document.body.appendChild(modal);
     }
     if (document.body) anBodyHaengen();
     else document.addEventListener('DOMContentLoaded', anBodyHaengen);
 
+    // Hintergrund sperren (funktioniert auch auf dem iPhone)
+    function seiteSperren() {
+      scrollPos = window.pageYOffset || document.documentElement.scrollTop;
+      document.body.style.top = -scrollPos + 'px';
+      document.body.classList.add('zeeg-gesperrt');
+    }
+    function seiteFreigeben() {
+      document.body.classList.remove('zeeg-gesperrt');
+      document.body.style.top = '';
+      window.scrollTo(0, scrollPos);
+    }
+
     function oeffnen() {
+      if (modal.classList.contains('offen')) return;
       anBodyHaengen();
+      seiteSperren();
       modal.classList.add('offen');
       modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
 
       if (!geladen) {
         var container = document.getElementById('zeeg-container');
@@ -181,9 +217,10 @@
     }
 
     function schliessen() {
+      if (!modal.classList.contains('offen')) return;
       modal.classList.remove('offen');
       modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+      seiteFreigeben();
     }
 
     document.addEventListener('click', function (e) {
@@ -191,7 +228,7 @@
       if (e.target.closest('#termin-schliessen') || e.target === modal) schliessen();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal.classList.contains('offen')) schliessen();
+      if (e.key === 'Escape') schliessen();
     });
   })();
 </script>
